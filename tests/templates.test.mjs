@@ -133,6 +133,7 @@ test('Make blueprints have no schedule, secret, connector dependency or redirect
         assert.equal(module.version, 4);
         assert.deepEqual(module.parameters, { authenticationType: 'apiKey', tlsType: '' });
         assert.equal(module.mapper.allowRedirects, false);
+        assert.equal(module.mapper.requestCompressedContent, false);
         assert.equal(module.mapper.stopOnHttpError, true);
         assert(module.mapper.url.startsWith(api + '/'));
         assert(!module.mapper.headers.some(({ name }) => /^authorization$/i.test(name)));

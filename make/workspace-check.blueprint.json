@@ -17,6 +17,7 @@
         "parseResponse": true,
         "stopOnHttpError": true,
         "allowRedirects": false,
+        "requestCompressedContent": false,
         "shareCookies": false,
         "timeout": 15
       },

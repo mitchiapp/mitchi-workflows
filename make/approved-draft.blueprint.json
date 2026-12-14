@@ -50,6 +50,7 @@
         "parseResponse": true,
         "stopOnHttpError": true,
         "allowRedirects": false,
+        "requestCompressedContent": false,
         "shareCookies": false,
         "timeout": 15
       },
@@ -118,6 +119,7 @@
         "parseResponse": true,
         "stopOnHttpError": true,
         "allowRedirects": false,
+        "requestCompressedContent": false,
         "shareCookies": false,
         "timeout": 15
       },
@@ -175,6 +177,7 @@
         "parseResponse": true,
         "stopOnHttpError": true,
         "allowRedirects": false,
+        "requestCompressedContent": false,
         "shareCookies": false,
         "timeout": 15,
         "contentType": "json",
@@ -225,6 +228,7 @@
         "parseResponse": true,
         "stopOnHttpError": true,
         "allowRedirects": false,
+        "requestCompressedContent": false,
         "shareCookies": false,
         "timeout": 15,
         "contentType": "json",
