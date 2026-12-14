@@ -7,7 +7,7 @@ const n8nRead = load('n8n/workspace-check.json');
 const n8nDraft = load('n8n/approved-draft.json');
 const makeRead = load('make/workspace-check.blueprint.json');
 const makeDraft = load('make/approved-draft.blueprint.json');
-const api = 'https://publisher.mitchi.app/v1';
+const api = 'https://api.mitchi.app/v1';
 
 const fixture = {
   n8nApproval: { approved: true, channelId: 'channel_fixture', operationId: 'workflow_reference_01',

@@ -29,7 +29,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ 'https://publisher.mitchi.app/v1/channels/' + encodeURIComponent($json.channelId) }}",
+        "url": "={{ 'https://api.mitchi.app/v1/channels/' + encodeURIComponent($json.channelId) }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
@@ -75,7 +75,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ 'https://publisher.mitchi.app/v1/channels/' + encodeURIComponent($json.channelId) + '/capabilities' }}",
+        "url": "={{ 'https://api.mitchi.app/v1/channels/' + encodeURIComponent($json.channelId) + '/capabilities' }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
@@ -121,7 +121,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://publisher.mitchi.app/v1/posts",
+        "url": "https://api.mitchi.app/v1/posts",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
@@ -175,7 +175,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'https://publisher.mitchi.app/v1/posts/' + encodeURIComponent($json.id) + '/validate' }}",
+        "url": "={{ 'https://api.mitchi.app/v1/posts/' + encodeURIComponent($json.id) + '/validate' }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,

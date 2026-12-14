@@ -16,7 +16,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "https://publisher.mitchi.app/v1/channels?limit=10",
+        "url": "https://api.mitchi.app/v1/channels?limit=10",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,

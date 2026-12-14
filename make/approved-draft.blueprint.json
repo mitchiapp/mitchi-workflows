@@ -39,7 +39,7 @@
       "module": "http:MakeRequest",
       "version": 4,
       "mapper": {
-        "url": "https://publisher.mitchi.app/v1/channels/{{encodeURL(1.channelId)}}",
+        "url": "https://api.mitchi.app/v1/channels/{{encodeURL(1.channelId)}}",
         "method": "get",
         "headers": [
           {
@@ -108,7 +108,7 @@
       "module": "http:MakeRequest",
       "version": 4,
       "mapper": {
-        "url": "https://publisher.mitchi.app/v1/channels/{{encodeURL(1.channelId)}}/capabilities",
+        "url": "https://api.mitchi.app/v1/channels/{{encodeURL(1.channelId)}}/capabilities",
         "method": "get",
         "headers": [
           {
@@ -162,7 +162,7 @@
       "module": "http:MakeRequest",
       "version": 4,
       "mapper": {
-        "url": "https://publisher.mitchi.app/v1/posts",
+        "url": "https://api.mitchi.app/v1/posts",
         "method": "post",
         "headers": [
           {
@@ -213,7 +213,7 @@
       "module": "http:MakeRequest",
       "version": 4,
       "mapper": {
-        "url": "https://publisher.mitchi.app/v1/posts/{{encodeURL(4.data.id)}}/validate",
+        "url": "https://api.mitchi.app/v1/posts/{{encodeURL(4.data.id)}}/validate",
         "method": "post",
         "headers": [
           {

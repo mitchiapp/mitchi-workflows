@@ -1,6 +1,6 @@
 # Mitchi workflows for n8n and Make
 
-Import these templates to check a Mitchi workspace connection or save and validate a single unpublished Bluesky draft after reviewing its caption and destination. The built-in HTTP modules use the [Mitchi REST API](https://publisher.mitchi.app/v1/docs).
+Import these templates to check a Mitchi workspace connection or save and validate a single unpublished Bluesky draft after reviewing its caption and destination. The built-in HTTP modules use the [Mitchi REST API](https://api.mitchi.app/v1/docs).
 
 | Workflow | n8n | Make | REST key permissions |
 | --- | --- | --- | --- |
