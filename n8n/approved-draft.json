@@ -1,0 +1,339 @@
+{
+  "name": "Mitchi approved Bluesky draft",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "da37b9f5-d27f-5527-a401-f9a834604aa1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Record a fresh approval and stable operation ID for each intended draft.\nconst input = {\n  approved: false,\n  channelId: '',\n  operationId: '',\n  caption: '',\n};\n\nif (input.approved !== true) return [];\nif (!/^[A-Za-z0-9_-]{1,128}$/.test(input.channelId) || !input.caption.trim()\n    || !/^[A-Za-z0-9_-]{16,112}$/.test(input.operationId)) {\n  throw new Error('Set a channel ID, caption and a stable operation ID of 16–112 letters, digits, hyphens or underscores.');\n}\nreturn [{ json: input }];\n"
+      },
+      "name": "Approve Draft Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "c57aa394-0dd4-5088-8b91-d46d3b49f867"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://publisher.mitchi.app/v1/channels/' + encodeURIComponent($json.channelId) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "name": "Read Destination",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "id": "a17f9cae-cb40-52f6-a02e-bf9959b41fd8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const channel = $input.first().json;\nconst input = $('Approve Draft Input').first().json;\nif (channel.id !== input.channelId || channel.state !== 'connected' || channel.provider !== 'bluesky') {\n  throw new Error('Choose a connected Bluesky channel.');\n}\nreturn [{ json: input }];\n"
+      },
+      "name": "Check Destination",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ],
+      "id": "48480532-df00-5fdd-9e64-a21e427ff4fe"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://publisher.mitchi.app/v1/channels/' + encodeURIComponent($json.channelId) + '/capabilities' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "name": "Read Capabilities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "a7b108b5-e39e-57f3-a709-bdedb2f16591"
+    },
+    {
+      "parameters": {
+        "jsCode": "const capabilities = $input.first().json;\nif (!capabilities.features?.some(({ feature, available }) => feature === 'text' && available === true)) {\n  throw new Error('Text posting is unavailable for this channel.');\n}\nconst { channelId, operationId, caption } = $('Approve Draft Input').first().json;\nreturn [{ json: {\n  operationId,\n  createBody: {\n    title: 'Workflow draft',\n    sharedContent: { segments: [{ text: caption, media: [] }] },\n    targets: [{ channelId, settings: { provider: 'bluesky' } }],\n  },\n} }];\n"
+      },
+      "name": "Prepare Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "id": "8dca2bd5-f47b-5067-9b05-926d25b20457"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://publisher.mitchi.app/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.operationId + '-create' }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.createBody }}"
+      },
+      "name": "Save Unpublished Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        0
+      ],
+      "id": "11d9d6fc-b13a-55c5-b8ee-f729c22ee99c"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { id, revision, state } = $input.first().json;\nif (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || state !== 'draft'\n    || !Number.isSafeInteger(revision) || revision < 1) {\n  throw new Error('Invalid Mitchi draft receipt.');\n}\nreturn [{ json: { id, revision } }];\n"
+      },
+      "name": "Check Draft Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        0
+      ],
+      "id": "976438b9-fd96-5b61-a9fd-5ca678beee50"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://publisher.mitchi.app/v1/posts/' + encodeURIComponent($json.id) + '/validate' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Approve Draft Input').first().json.operationId + '-validate' }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { expectedRevision: $json.revision } }}"
+      },
+      "name": "Validate Draft Revision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        0
+      ],
+      "id": "aa519f89-2d58-5fcf-a150-13fa4ce585aa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { postId, revision, valid, issues } = $input.first().json;\nconst draft = $('Check Draft Receipt').first().json;\nif (postId !== draft.id || revision !== draft.revision || typeof valid !== 'boolean' || !Array.isArray(issues)) {\n  throw new Error('Invalid Mitchi validation receipt.');\n}\nreturn [{ json: { postId, revision, valid,\n  issues: issues.map(({ code, path, severity }) => ({ code, path, severity })),\n} }];\n"
+      },
+      "name": "Draft Validation Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        0
+      ],
+      "id": "f30dda75-17fb-5017-beae-0062af504e7f"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Approve Draft Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Draft Input": {
+      "main": [
+        [
+          {
+            "node": "Read Destination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Destination": {
+      "main": [
+        [
+          {
+            "node": "Check Destination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Destination": {
+      "main": [
+        [
+          {
+            "node": "Read Capabilities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Capabilities": {
+      "main": [
+        [
+          {
+            "node": "Prepare Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Draft": {
+      "main": [
+        [
+          {
+            "node": "Save Unpublished Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Unpublished Draft": {
+      "main": [
+        [
+          {
+            "node": "Check Draft Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Draft Receipt": {
+      "main": [
+        [
+          {
+            "node": "Validate Draft Revision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Draft Revision": {
+      "main": [
+        [
+          {
+            "node": "Draft Validation Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false
+  }
+}

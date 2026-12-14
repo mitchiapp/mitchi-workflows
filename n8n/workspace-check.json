@@ -1,0 +1,95 @@
+{
+  "name": "Mitchi workspace check",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "da37b9f5-d27f-5527-a401-f9a834604aa1"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://publisher.mitchi.app/v1/channels?limit=10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "name": "Read Channels",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "03d12057-d95b-5e60-86fe-807be12a6c6f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { items, nextCursor } = $input.first().json;\nif (!Array.isArray(items)) throw new Error('Invalid Mitchi channel response.');\nreturn [{ json: {\n  channels: items.map(({ id, name, provider, state }) => ({ id, name, provider, state })),\n  hasMore: typeof nextCursor === 'string',\n} }];\n"
+      },
+      "name": "Channel Sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "id": "49fd946c-6e0e-5f77-ba09-9c14fcbd1354"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Read Channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Channels": {
+      "main": [
+        [
+          {
+            "node": "Channel Sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false
+  }
+}

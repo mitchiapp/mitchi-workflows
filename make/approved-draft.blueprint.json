@@ -1,0 +1,338 @@
+{
+  "name": "Mitchi approved Bluesky draft",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "approved",
+            "value": "no"
+          },
+          {
+            "name": "channelId",
+            "value": ""
+          },
+          {
+            "name": "operationId",
+            "value": ""
+          },
+          {
+            "name": "caption",
+            "value": ""
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Approve Draft Input"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "mapper": {
+        "url": "https://publisher.mitchi.app/v1/channels/{{encodeURL(1.channelId)}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "timeout": 15
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Read Destination"
+        }
+      },
+      "parameters": {
+        "authenticationType": "apiKey",
+        "tlsType": ""
+      },
+      "filter": {
+        "name": "Explicit draft approval and complete inputs",
+        "conditions": [
+          [
+            {
+              "a": "{{1.approved}}",
+              "o": "text:equal",
+              "b": "yes"
+            },
+            {
+              "a": "{{1.channelId}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{replace(1.channelId; /^[A-Za-z0-9_-]{1,128}$/; emptystring)}}",
+              "o": "text:equal",
+              "b": ""
+            },
+            {
+              "a": "{{1.operationId}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{replace(1.operationId; /^[A-Za-z0-9_-]{16,112}$/; emptystring)}}",
+              "o": "text:equal",
+              "b": ""
+            },
+            {
+              "a": "{{trim(1.caption)}}",
+              "o": "text:notequal",
+              "b": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "mapper": {
+        "url": "https://publisher.mitchi.app/v1/channels/{{encodeURL(1.channelId)}}/capabilities",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "timeout": 15
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Read Capabilities"
+        }
+      },
+      "parameters": {
+        "authenticationType": "apiKey",
+        "tlsType": ""
+      },
+      "filter": {
+        "name": "Connected Bluesky destination",
+        "conditions": [
+          [
+            {
+              "a": "{{2.data.id}}",
+              "o": "text:equal",
+              "b": "{{1.channelId}}"
+            },
+            {
+              "a": "{{2.data.provider}}",
+              "o": "text:equal",
+              "b": "bluesky"
+            },
+            {
+              "a": "{{2.data.state}}",
+              "o": "text:equal",
+              "b": "connected"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "mapper": {
+        "url": "https://publisher.mitchi.app/v1/posts",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          },
+          {
+            "name": "Idempotency-Key",
+            "value": "{{1.operationId}}-create"
+          }
+        ],
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "timeout": 15,
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"title\":\"Workflow draft\",\"sharedContent\":{\"segments\":[{\"text\":\"{{escapeJSON(1.caption)}}\",\"media\":[]}]},\"targets\":[{\"channelId\":\"{{escapeJSON(1.channelId)}}\",\"settings\":{\"provider\":\"bluesky\"}}]}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Save Unpublished Draft"
+        }
+      },
+      "parameters": {
+        "authenticationType": "apiKey",
+        "tlsType": ""
+      },
+      "filter": {
+        "name": "Text posting available",
+        "conditions": [
+          [
+            {
+              "a": "{{toString(first(map(3.data.features; available; feature; text)))}}",
+              "o": "text:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "mapper": {
+        "url": "https://publisher.mitchi.app/v1/posts/{{encodeURL(4.data.id)}}/validate",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          },
+          {
+            "name": "Idempotency-Key",
+            "value": "{{1.operationId}}-validate"
+          }
+        ],
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "timeout": 15,
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"expectedRevision\":{{4.data.revision}}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Validate Draft Revision"
+        }
+      },
+      "parameters": {
+        "authenticationType": "apiKey",
+        "tlsType": ""
+      },
+      "filter": {
+        "name": "Unpublished draft receipt",
+        "conditions": [
+          [
+            {
+              "a": "{{4.data.state}}",
+              "o": "text:equal",
+              "b": "draft"
+            },
+            {
+              "a": "{{4.data.id}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{replace(4.data.id; /^[A-Za-z0-9_-]{1,128}$/; emptystring)}}",
+              "o": "text:equal",
+              "b": ""
+            },
+            {
+              "a": "{{4.data.revision}}",
+              "o": "text:notequal",
+              "b": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "module": "util:SetVariables",
+      "version": 1,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "postId",
+            "value": "{{5.data.postId}}"
+          },
+          {
+            "name": "revision",
+            "value": "{{5.data.revision}}"
+          },
+          {
+            "name": "valid",
+            "value": "{{5.data.valid}}"
+          },
+          {
+            "name": "issueCodes",
+            "value": "{{join(map(5.data.issues; code); \", \")}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Draft Validation Summary"
+        }
+      },
+      "filter": {
+        "name": "Validation matches saved revision",
+        "conditions": [
+          [
+            {
+              "a": "{{5.data.postId}}",
+              "o": "text:equal",
+              "b": "{{4.data.id}}"
+            },
+            {
+              "a": "{{5.data.revision}}",
+              "o": "text:equal",
+              "b": "{{4.data.revision}}"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "instant": false,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 1,
+      "sequential": true,
+      "confidential": true,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

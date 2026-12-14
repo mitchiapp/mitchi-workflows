@@ -1,0 +1,50 @@
+{
+  "name": "Mitchi workspace check",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "mapper": {
+        "url": "https://publisher.mitchi.app/v1/channels?limit=10",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "shareCookies": false,
+        "timeout": 15
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Channels"
+        }
+      },
+      "parameters": {
+        "authenticationType": "apiKey",
+        "tlsType": ""
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "instant": false,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 1,
+      "sequential": true,
+      "confidential": true,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
